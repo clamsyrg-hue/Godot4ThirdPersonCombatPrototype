@@ -1,7 +1,7 @@
 [gd_scene load_steps=138 format=3 uid="uid://b34rhh2gbadoy"]
 
 [ext_resource type="Script" path="res://scripts/entities/enemy.gd" id="1_3repp"]
-[ext_resource type="PackedScene" uid="uid://q3eag1ltsb0y" path="res://models/ybot.blend" id="2_7fohg"]
+[ext_resource type="PackedScene" path="res://models/ybot.glb" id="2_7fohg"]
 [ext_resource type="Script" path="res://scripts/animations/character_animations.gd" id="3_0u5vg"]
 [ext_resource type="Material" uid="uid://bgbid1wqcdi4p" path="res://materials/joints_shader.tres" id="4_2pt2s"]
 [ext_resource type="Shader" path="res://shaders/fade.gdshader" id="5_idrqo"]

@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://cjk3c3ncoopdw"]
 
-[ext_resource type="PackedScene" uid="uid://q3eag1ltsb0y" path="res://models/ybot.blend" id="1_e6dyl"]
+[ext_resource type="PackedScene" path="res://models/ybot.glb" id="1_e6dyl"]
 [ext_resource type="Material" uid="uid://dp5o22jl53pqh" path="res://materials/player_shader_mat.tres" id="2_6v3jt"]
 [ext_resource type="Material" uid="uid://bgbid1wqcdi4p" path="res://materials/joints_shader.tres" id="2_rfs5t"]
 [ext_resource type="Script" path="res://scripts/animations/character_animations.gd" id="2_ynuay"]

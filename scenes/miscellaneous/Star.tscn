@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://dffngpkb0hd4v"]
 
-[ext_resource type="PackedScene" uid="uid://y1ipykv7uj8k" path="res://models/star.blend" id="1_4kafh"]
+[ext_resource type="PackedScene" path="res://models/star.glb" id="1_4kafh"]
 [ext_resource type="Script" path="res://scripts/miscellaneous/trail.gd" id="2_hs6sy"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bfpap"]
