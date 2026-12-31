@@ -1,0 +1,90 @@
+name: Convert blend to glb
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/convert.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender 4.3.2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6
+          curl -fSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Convert .blend to .glb
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, pathlib, re
+
+          blend_files = [
+              p for p in pathlib.Path('.').rglob('*')
+              if p.is_file() and p.suffix.lower() == '.blend' and '.git' not in p.parts
+          ]
+          print(f"Found {len(blend_files)} blend files")
+
+          script = """
+          import bpy, sys
+          src, dst = sys.argv[-2], sys.argv[-1]
+          bpy.ops.wm.open_mainfile(filepath=src)
+          bpy.ops.export_scene.gltf(
+              filepath=dst,
+              export_format='GLB',
+              export_yup=True,
+              export_apply=True,
+              export_materials='EXPORT',
+              export_animations=True,
+          )
+          """
+
+          for bf in blend_files:
+              out = bf.with_suffix('.glb')
+              print(f"Converting {bf} -> {out}")
+              subprocess.run(
+                  ['blender', '--background', '--python-expr', script, '--', str(bf.resolve()), str(out.resolve())],
+                  check=True
+              )
+
+          # Замена ссылок .blend -> .glb в сценах и ресурсах Godot
+          for ext in ('*.tscn', '*.tres'):
+              for p in pathlib.Path('.').rglob(ext):
+                  if '.git' in p.parts:
+                      continue
+                  text = p.read_text(encoding='utf-8')
+                  if '.blend' not in text:
+                      continue
+                  new_lines = []
+                  for line in text.splitlines(keepends=True):
+                      if '.blend' in line:
+                          line = line.replace('.blend', '.glb')
+                          line = re.sub(r'\s*uid="uid://[^"]+"', '', line)
+                      new_lines.append(line)
+                  p.write_text(''.join(new_lines), encoding='utf-8')
+
+          # Удаляем исходные .blend и их .import
+          for bf in blend_files:
+              bf.unlink(missing_ok=True)
+              pathlib.Path(str(bf) + '.import').unlink(missing_ok=True)
+          PY
+
+      - name: Commit converted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Convert .blend files to .glb"
+            git push
+          fi
